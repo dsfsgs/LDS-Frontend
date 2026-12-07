@@ -27,8 +27,9 @@ export const useAuthStore = defineStore("auth", () => {
 
   const fullName = computed(() => user.value?.name || "");
   const email = computed(() => user.value?.email || "");
-  const office = computed(() => user.value?.office || "No Office Assigned");
+const office = computed(() => user.value?.office || "No Office Assigned");
   const roles = computed(() => user.value?.roles || []);
+
 
   const hasRole = (role) => roles.value.includes(role);
   const hasPermission = (permission) => permissions.value.includes(permission);
@@ -54,12 +55,13 @@ export const useAuthStore = defineStore("auth", () => {
       localStorage.setItem(STORAGE_TOKEN_KEY, authToken);
 
       // Store user data in localStorage
-      const userData = data.data.user;
-      setUserData(userData);
+    // Store user data in localStorage
+    const userData = data.data.user;
 
-      user.value = userData;
-      permissions.value = userData.permissions || [];
-      isInitialized.value = true;
+    // BAGO: gamitin ang ibinalik na safeUserData
+    user.value = setUserData(userData);
+    permissions.value = userData.permissions || [];
+    isInitialized.value = true;
 
       return { success: true, message: data.message };
     } catch (err) {
@@ -94,24 +96,25 @@ export const useAuthStore = defineStore("auth", () => {
     error.value = null;
   }
 
-  function setUserData(userData) {
-    const safeUserData = {
-      id: userData.id,
-      name: userData.name,
-      email: userData.email,
-      office: userData.office || "No Office Assigned",
-      username: userData.username || "",
-      control_no: userData.control_no || "",
-      roles: userData.roles || [],
-    };
+function setUserData(userData) {
+  const safeUserData = {
+    id: userData.id,
+    name: userData.name,
+    email: userData.email || "",
+    office: userData.sub_office || "No Office Assigned",
+    username: userData.username || "",
+    control_no: userData.control_no || "",
+    roles: userData.roles || [],
+  };
 
-    localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(safeUserData));
-    localStorage.setItem(
-      STORAGE_PERMISSIONS_KEY,
-      JSON.stringify(userData.permissions || [])
-    );
-  }
+  localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(safeUserData));
+  localStorage.setItem(
+    STORAGE_PERMISSIONS_KEY,
+    JSON.stringify(userData.permissions || [])
+  );
 
+  return safeUserData;
+}
   function hasStoredUserData() {
     return !!localStorage.getItem(STORAGE_USER_KEY);
   }

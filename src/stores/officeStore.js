@@ -10,6 +10,8 @@ export const useOfficeStore = defineStore("office", {
     employeePagination: { currentPage: 1, perPage: 10, total: 0, lastPage: 1 },
     loading: false,
     error: null,
+     divisions: [],            // bago
+  structureLoading: false,  // bago
   }),
 
   actions: {
@@ -37,10 +39,9 @@ export const useOfficeStore = defineStore("office", {
     this.error = null;
 
     try {
-      const response = await api.get(
-        `/office/employee/${encodeURIComponent(office)}`,
-        { params }
-      );
+    const response = await api.get("/office/employee-list", {
+        params: { office, ...params },
+      });
 
       if (response.data.success) {
         const paginated = response.data.data;
@@ -78,5 +79,40 @@ export const useOfficeStore = defineStore("office", {
     clearError() {
       this.error = null;
     },
+    // Kukunin lang ang mga division galing sa user/structure
+async fetchDivisions(officeName) {
+  this.structureLoading = true;
+  this.divisions = [];
+
+  try {
+    const response = await api.get("/user/structure", {
+      params: { office_name: officeName },
+    });
+
+    // Tanggapin pareho: diretsong array, o { success, data: [...] }
+    const payload = Array.isArray(response.data)
+      ? response.data
+      : response.data?.data ?? [];
+
+    const set = new Set();
+
+    payload.forEach((o) =>
+      (o.office2 ?? []).forEach((o2) =>
+        (o2.group ?? []).forEach((g) =>
+          (g.divisions ?? []).forEach((d) => d.division && set.add(d.division))
+        )
+      )
+    );
+
+    this.divisions = [...set].sort();
+  } catch (err) {
+    this.error = "Failed to fetch divisions";
+  } finally {
+    this.structureLoading = false;
+  }
+},
+clearDivisions() {
+  this.divisions = [];
+},
   },
 });

@@ -136,8 +136,7 @@
 
               <q-table flat :rows="officeStore.employees" :columns="employeeColumns" row-key="ControlNo"
                 v-model:pagination="employeePagination" :rows-per-page-options="[10, 25, 50]"
-                :loading="officeStore.loading" wrap-cells class="app-table employee-table"
-                @request="onEmployeeRequest">
+                :loading="officeStore.loading" wrap-cells class="app-table employee-table" @request="onEmployeeRequest">
                 <template #body="props">
                   <q-tr :props="props" class="employee-row" :class="{
                     'employee-row--active':
@@ -174,7 +173,7 @@
             </q-banner>
 
             <div class="readonly-grid">
-              <q-input :model-value="selectedEmployee?.name" outlined dense readonly label="Full Name" />
+              <q-input :model-value="selectedEmployee?.name4" outlined dense readonly label="Full Name" />
 
               <q-input :model-value="selectedOffice?.office_name" outlined dense readonly label="Office / Division" />
             </div>
@@ -189,7 +188,7 @@
               <q-select v-model="form.role" outlined dense emit-value map-options label="Role"
                 :options="rolePermissionStore.roles" option-label="name" option-value="name"
                 :loading="rolePermissionStore.rolesLoading" />
-<!-- 
+              <!-- 
               <q-select v-model="form.permissions" outlined dense multiple use-chips emit-value map-options
                 label="Permissions" :options="rolePermissionStore.permissions" option-label="name" option-value="name"
                 :loading="rolePermissionStore.permissionsLoading" class="col-span-2" /> -->
@@ -310,7 +309,7 @@ import { useQuasar } from "quasar";
 import { useUserStore } from "stores/userStore";
 import { useOfficeStore } from "stores/officeStore";
 import { useRolePermissionStore } from "stores/rolePermissionStore";
-
+import { OFFICE_UNITS } from "src/constants/offices";
 export default defineComponent({
   name: "UserPage",
 
@@ -356,9 +355,9 @@ export default defineComponent({
 
     // Walang sortable dahil hindi pa sinusuportahan ng backend ang sort
     const columns = [
-      
+
       { name: "control_no", label: "Control no", field: "control_no", align: "left" },
-           { name: "user", label: "Name", field: "name", align: "left" },
+      { name: "user", label: "Name", field: "name", align: "left" },
       { name: "office", label: "Office", field: "office_abbr", align: "left" },
       { name: "isActive", label: "Status", field: "isActive", align: "left" },
       { name: "role", label: "Role", field: "role", align: "center" },
@@ -412,8 +411,12 @@ export default defineComponent({
     const selectedEmployee = ref(null);
     const officeOptions = ref([]);
 
+
+
+
+
     const emptyForm = () => ({
-      name: "",
+      name4: "",
       username: "",
       password: "",
       control_no: "",
@@ -447,31 +450,47 @@ export default defineComponent({
 
     // Walang sortable dahil name lang ang sort ng backend
     const employeeColumns = [
-      { name: "ControlNo", label: "CONTROL NO.", field: "ControlNo", align: "left" },
-      { name: "name", label: "NAME", field: "name", align: "center" },
-      { name: "position", label: "POSITION", field: "position", align: "center" },
-          { name: "status", label: "STATUS", field: "status", align: "right" },
+      { name: "ControlNo", label: "ControlNo", field: "ControlNo", align: "left" },
+      { name: "name", label: "Name", field: "name4", align: "center" },
+      { name: "position", label: "Position", field: "Designation", align: "center" },
+      { name: "status", label: "Status", field: "Status", align: "right" },
     ];
 
-    const loadEmployees = async () => {
-      if (!selectedOffice.value) return;
+const loadEmployees = async () => {
+  if (!selectedOffice.value) return;
 
-      await officeStore.fetchEmployeesByOffice(selectedOffice.value.office_name, {
-        search: employeeSearch.value?.trim() || undefined,
-        page: employeePagination.value.page,
-        per_page: employeePagination.value.rowsPerPage,
-      });
+  const { office, division } = resolveOfficeFilter(
+    selectedOffice.value.office_name
+  );
 
-      // I-sync ang q-table sa sagot ng server
-      employeePagination.value = {
-        ...employeePagination.value,
-        page: officeStore.employeePagination.currentPage,
-        rowsPerPage: officeStore.employeePagination.perPage,
-        rowsNumber: officeStore.employeePagination.total,
-      };
+  await officeStore.fetchEmployeesByOffice(office, {
+    division, // undefined ay hindi isasama ng axios sa query string
+    search: employeeSearch.value?.trim() || undefined,
+    page: employeePagination.value.page,
+    per_page: employeePagination.value.rowsPerPage,
+  });
+
+  employeePagination.value = {
+    ...employeePagination.value,
+    page: officeStore.employeePagination.currentPage,
+    rowsPerPage: officeStore.employeePagination.perPage,
+    rowsNumber: officeStore.employeePagination.total,
+  };
+};
+
+    // Kung nasa OFFICE_UNITS ang office_name, gamitin ang main_office + division.
+    // Kung wala, fallback sa office_name mismo at walang division filter.
+    const resolveOfficeFilter = (officeName) => {
+      const key = (officeName || "").trim().toLowerCase();
+      const unit = OFFICE_UNITS.find(
+        (u) => u.office_name.trim().toLowerCase() === key
+      );
+
+      return unit
+        ? { office: unit.main_office, division: unit.division }
+        : { office: officeName, division: undefined };
     };
-
-    // Tinatawag ng q-table kapag nag-change page o rows per page
+        // Tinatawag ng q-table kapag nag-change page o rows per page
     const onEmployeeRequest = (props) => {
       employeePagination.value.page = props.pagination.page;
       employeePagination.value.rowsPerPage = props.pagination.rowsPerPage;
@@ -511,7 +530,12 @@ export default defineComponent({
       // Kung may search na nabura, ang watch na ang magloload
       if (!hadSearch) loadEmployees();
     };
-
+    // Kapag nagpalit o nag-clear ng division, i-reload ang employees
+    const onDivisionSelected = () => {
+      selectedEmployee.value = null;
+      employeePagination.value.page = 1;
+      loadEmployees();
+    };
     // Clicking anywhere on a row selects that employee (toggle off if
     // the same row is clicked again).
     function selectEmployee(employee) {
@@ -562,13 +586,14 @@ export default defineComponent({
       officeStore.clearEmployees();
       officeStore.clearError();
       userStore.clearError();
+
     }
 
     async function createUserFromWizard() {
       userStore.clearError();
 
       const result = await userStore.createUser({
-        name: selectedEmployee.value.name,
+        name: selectedEmployee.value.name4,
         username: form.value.username,
         password: form.value.password,
         control_no: form.value.control_no,
@@ -617,7 +642,7 @@ export default defineComponent({
       userStore.clearError();
 
       const payload = {
-        name: form.value.name,
+        name: form.value.name4,
         username: form.value.username,
         control_no: form.value.control_no,
         role: form.value.role,
@@ -728,6 +753,8 @@ export default defineComponent({
       userToDelete,
       confirmDeleteUser,
       deleteUser,
+   
+    
     };
   },
 });
@@ -1008,7 +1035,8 @@ export default defineComponent({
 }
 
 .employee-table {
-  max-height: 45vh;   /* o ayon sa gusto, halimbawa 400px */
+  max-height: 45vh;
+  /* o ayon sa gusto, halimbawa 400px */
 }
 
 /* Rows are clickable in place of a dedicated "select" column. */

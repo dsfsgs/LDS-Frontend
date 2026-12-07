@@ -642,10 +642,10 @@ export default defineComponent({
 
     const employeeColumns = [
       { name: "ControlNo", label: "Control No.", field: "ControlNo", align: "left" },
-      { name: "name", label: "Name", field: "name", align: "left" },
-      { name: "position", label: "Position", field: "position", align: "left" },
-      { name: "status", label: "Status", field: "status", align: "center" },
-      { name: "sg", label: "SG", field: "sg", align: "center" },
+      { name: "name", label: "Name", field: "name4", align: "left" },
+      { name: "position", label: "Position", field: "Designation", align: "left" },
+      { name: "status", label: "Status", field: "Status", align: "center" },
+      { name: "sg", label: "SG", field: "Grades", align: "center" },
       { name: "isAlreadyTrained", label: "Trained", field: "isAlreadyTrained", align: "center" },
       { name: "action", label: "Action", field: "action", align: "center" },
     ];

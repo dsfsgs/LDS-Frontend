@@ -8,7 +8,9 @@
         <q-btn flat round dense icon="menu" class="menu-btn" @click="toggleLeftDrawer" />
 
         <div class="header-office">
-          <!-- <div class="office-name">{{ officeName }}</div> -->
+        <div class="office-name">
+        {{ officeName }}
+      </div>
         </div>
 
         <!-- NOTIFICATION BELL -->
@@ -370,9 +372,9 @@ export default defineComponent({
     const notificationStore = useNotificationStore(); // idagdag
 
     // Pulled live from the auth store
-    const userName = computed(() => authStore.fullName || "User");
+    const userName = computed(() => authStore.fullName || "user");
     const officeName = computed(() => authStore.office || "No Office Assigned");
-
+  
     const userRole = computed(() => {
       const role = authStore.roles?.[0];
       return role ? role.charAt(0).toUpperCase() + role.slice(1) : "Employee";
@@ -470,6 +472,7 @@ function refreshNotifications() {
       userRole,
       userInitials,
       officeName,
+  
 
       notificationCount,
       libraryExpanded,
