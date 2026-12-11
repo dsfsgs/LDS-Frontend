@@ -8,9 +8,9 @@
         <q-btn flat round dense icon="menu" class="menu-btn" @click="toggleLeftDrawer" />
 
         <div class="header-office">
-        <div class="office-name">
-        {{ officeName }}
-      </div>
+          <div class="office-name">
+            {{ officeName }}
+          </div>
         </div>
 
         <!-- NOTIFICATION BELL -->
@@ -34,13 +34,13 @@
                     <q-item-label caption lines="3">{{ n.data.message }}</q-item-label>
                   </q-item-section>
                 </q-item>
-                  <!-- bago -->
-            <q-item v-if="hasMore" clickable :disable="loadingMore" class="notification-more" @click="loadMore">
-              <q-item-section class="text-center text-primary">
-                <q-spinner v-if="loadingMore" size="18px" color="primary" />
-                <span v-else>See more</span>
-              </q-item-section>
-            </q-item>
+                <!-- bago -->
+                <q-item v-if="hasMore" clickable :disable="loadingMore" class="notification-more" @click="loadMore">
+                  <q-item-section class="text-center text-primary">
+                    <q-spinner v-if="loadingMore" size="18px" color="primary" />
+                    <span v-else>See more</span>
+                  </q-item-section>
+                </q-item>
               </template>
 
               <q-item v-else>
@@ -124,14 +124,14 @@
                 <q-item-section avatar><q-icon name="event" /></q-item-section>
                 <q-item-section>Events</q-item-section>
               </q-item>
-              <div class="nav-section">VITALS SIGNS</div>
+              <!-- <div class="nav-section">VITALS SIGNS</div>
               <q-item clickable v-ripple :to="{ name: 'bpm' }" class="nav-item" active-class="nav-item-active">
                 <q-item-section avatar>
                   <q-icon name="account_tree" />
                 </q-item-section>
 
                 <q-item-section> BPM </q-item-section>
-              </q-item>
+              </q-item> -->
 
               <!-- <q-item clickable v-ripple :to="{ name: 'office-events2' }" class="nav-item"
                 active-class="nav-item-active">
@@ -200,18 +200,18 @@
 
                 <q-item-section> Submission</q-item-section>
               </q-item>
-                <!-- Vitals -->
-           <div class="nav-section">VITALS SIGNS</div>
+              <!-- Vitals -->
+              <!-- <div class="nav-section">VITALS SIGNS</div>
               <q-item clickable v-ripple :to="{ name: 'bpm-admin' }" class="nav-item" active-class="nav-item-active">
                 <q-item-section avatar>
                   <q-icon name="account_tree" />
                 </q-item-section>
 
                 <q-item-section> BPM </q-item-section>
-              </q-item>
+              </q-item> -->
               <!-- Management -->
               <div class="nav-section">MANAGEMENT</div>
-                          <q-expansion-item v-model="libraryExpanded" dense-toggle class="nav-expansion"
+              <q-expansion-item v-model="libraryExpanded" dense-toggle class="nav-expansion"
                 header-class="nav-item nav-expansion-header" expand-icon-class="nav-expansion-icon">
                 <template #header>
                   <q-item-section avatar>
@@ -276,7 +276,7 @@
                   <q-item-section> Speaker </q-item-section>
                 </q-item>
 
-                  <q-item clickable v-ripple :to="{ name: 'certificate' }" class="nav-item nav-subitem"
+                <q-item clickable v-ripple :to="{ name: 'certificate' }" class="nav-item nav-subitem"
                   active-class="nav-item-active">
                   <q-item-section avatar>
                     <q-icon name="description" />
@@ -285,7 +285,7 @@
                 </q-item>
               </q-expansion-item>
 
-              
+
 
               <q-item clickable v-ripple :to="{ name: 'reports' }" class="nav-item" active-class="nav-item-active">
                 <q-item-section avatar>
@@ -308,7 +308,7 @@
 
               <q-item-section> Library </q-item-section>
             </q-item> -->
-  
+
 
 
               <q-item clickable v-ripple :to="{ name: 'users' }" class="nav-item" active-class="nav-item-active">
@@ -374,7 +374,7 @@ export default defineComponent({
     // Pulled live from the auth store
     const userName = computed(() => authStore.fullName || "user");
     const officeName = computed(() => authStore.office || "No Office Assigned");
-  
+
     const userRole = computed(() => {
       const role = authStore.roles?.[0];
       return role ? role.charAt(0).toUpperCase() + role.slice(1) : "Employee";
@@ -407,10 +407,10 @@ export default defineComponent({
       }
     }
 
-onMounted(() => {
-  refreshNotifications();
-  pollInterval = setInterval(refreshNotifications, 30000);
-});
+    onMounted(() => {
+      refreshNotifications();
+      pollInterval = setInterval(refreshNotifications, 30000);
+    });
     onUnmounted(() => {
       if (pollInterval) clearInterval(pollInterval);
     });
@@ -455,16 +455,16 @@ onMounted(() => {
     }
 
     const hasMore = computed(() => notificationStore.hasMore);
-const loadingMore = computed(() => notificationStore.loadingMore);
+    const loadingMore = computed(() => notificationStore.loadingMore);
 
-function loadMore() {
-  return notificationStore.loadMore();
-}
+    function loadMore() {
+      return notificationStore.loadMore();
+    }
 
-function refreshNotifications() {
-  notificationStore.fetchNotifications();
-  notificationStore.fetchUnreadCount();
-}
+    function refreshNotifications() {
+      notificationStore.fetchNotifications();
+      notificationStore.fetchUnreadCount();
+    }
     return {
       leftDrawerOpen,
 
@@ -472,7 +472,7 @@ function refreshNotifications() {
       userRole,
       userInitials,
       officeName,
-  
+
 
       notificationCount,
       libraryExpanded,
@@ -490,8 +490,8 @@ function refreshNotifications() {
       goToNotification,
       getNotificationIcon,
       hasMore,
-loadingMore,
-loadMore,
+      loadingMore,
+      loadMore,
     };
   },
 });
@@ -579,6 +579,7 @@ loadMore,
   font-size: 12px;
   font-weight: 650;
 }
+
 /* =========================================================
    HEADER USER
 ========================================================= */

@@ -72,7 +72,7 @@
           <q-tabs v-model="activeTab" dense class="qs-tabs" active-color="primary" indicator-color="primary"
             align="left">
             <q-tab name="forms" label="Form" />
-            <q-tab name="attendance" label="Attendance" />
+        <q-tab v-if="syncToArms" name="attendance" label="Attendance" />
             <q-tab name="documents" label="Documents" />
             <q-tab name="assessment" label="Assessment" />
 
@@ -154,7 +154,7 @@
             </q-tab-panel>
 
             <!-- ================= ATTENDANCE TAB ================= -->
-            <q-tab-panel name="attendance" class="q-pa-none">
+       <q-tab-panel v-if="syncToArms" name="attendance" class="q-pa-none">
               <div class="qs-content-header">
                 <div>
                   <div class="qs-section-title">Attendance</div>
@@ -234,22 +234,19 @@
                   </q-td>
                 </template>
 
-                  <template #body-cell-action="props">
-          <q-td :props="props">
-            <q-btn
-              v-if="props.row.non_attendance_submission?.has_image"
-              flat dense round icon="image" color="blue"
-              :loading="nonAttendanceBusyId === props.row.non_attendance_submission.employeeNonAttendanceId"
-              :disable="!!nonAttendanceBusyId"
-              @click="openNonAttendance(props.row)"
-            >
-              <q-tooltip>View Non Attendance</q-tooltip>
-            </q-btn>
+                <template #body-cell-action="props">
+                  <q-td :props="props">
+                    <q-btn v-if="props.row.non_attendance_submission?.has_image" flat dense round icon="image"
+                      color="blue"
+                      :loading="nonAttendanceBusyId === props.row.non_attendance_submission.employeeNonAttendanceId"
+                      :disable="!!nonAttendanceBusyId" @click="openNonAttendance(props.row)">
+                      <q-tooltip>View Non Attendance</q-tooltip>
+                    </q-btn>
 
-            <span v-else-if="props.row.status === 'absent'" class="qs-time-none">No submission</span>
-            <span v-else>—</span>
-          </q-td>
-        </template>
+                    <span v-else-if="props.row.status === 'absent'" class="qs-time-none">No submission</span>
+                    <span v-else>—</span>
+                  </q-td>
+                </template>
                 <!-- 
                 <template #body-cell-action="props">
                   <q-td :props="props">
@@ -469,6 +466,10 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  syncToArms: {
+    type: Boolean,
+    default: true,
+  },
 })
 
 const employeeSubmissionStore = useEmployeeSubmissionStore()
@@ -481,6 +482,7 @@ const show = computed({
   get: () => props.modelValue,
   set: (val) => emit('update:modelValue', val),
 })
+
 const isReturnPromptOpen = ref(false)
 
 const employee = computed(() => props.employeeData || {})
@@ -530,7 +532,7 @@ const attendanceColumns = [
   { name: 'time_out', label: 'Time Out', field: 'time_out', align: 'left' },
   { name: 'status', label: 'Status', field: 'status', align: 'center' },
   { name: 'earn_hours', label: 'Hours', field: 'earn_hours', align: 'left' },
-   { name: 'action', label: 'Action', field: 'action', align: 'left' },
+  { name: 'action', label: 'Action', field: 'action', align: 'left' },
 ]
 
 async function loadSubmissions() {
@@ -821,7 +823,7 @@ watch(
     if (val) {
       activeTab.value = 'forms'
       loadSubmissions()
-      loadAttendance()
+      if (props.syncToArms) loadAttendance()
       loadDocuments(1)
     }
   }

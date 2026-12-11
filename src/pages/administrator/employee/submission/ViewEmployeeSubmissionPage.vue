@@ -395,8 +395,8 @@
       </q-card>
     </q-dialog>
 
-    <EmployeeInformationModal v-model="showEmployeeModal" :employee-data="EmployeeInformation"
-      :loading="loadingEmployeeInfo" @view-submission="handleViewSubmission" />
+  <EmployeeInformationModal v-model="showEmployeeModal" :employee-data="EmployeeInformation"
+  :loading="loadingEmployeeInfo" :sync-to-arms="syncToArms" @view-submission="handleViewSubmission" />
 
       <AssessmentResultModal v-model="showResultModal" :assessment="selectedAssessment" />
   </q-page>
@@ -418,8 +418,8 @@ import { useCertificateTemplateStore } from "src/stores/administrator/certificat
 import AssessmentResultModal from "src/components/assessment/assessmentResultModal.vue";
 
 export default defineComponent({
-  name: "EventNominatedEmployeePage",
-components: { LoadingState, EmployeeInformationModal, CertificateThumbnail, AssessmentResultModal },
+  name: "EventSubmissionPage",
+  components: { LoadingState, EmployeeInformationModal, CertificateThumbnail, AssessmentResultModal },
 
   setup() {
     const eventStore = useEventStore();
@@ -455,7 +455,11 @@ components: { LoadingState, EmployeeInformationModal, CertificateThumbnail, Asse
     function timeOrDefault(value, defaultValue = "00:00") {
       return value === null || value === undefined || value === "" ? defaultValue : value;
     }
-
+    // attendance tab/rules apply only when sync_to_arms is true
+    const syncToArms = computed(() => {
+      const v = schedule.value.sync_to_arms;
+      return v === true || v === 1 || v === "1";
+    });
     // bawat date ay may sariling speakers
     const scheduleDates = computed(() =>
       (schedule.value.schedule_date_time || []).map((d) => ({
@@ -495,7 +499,8 @@ components: { LoadingState, EmployeeInformationModal, CertificateThumbnail, Asse
     function labelize(key) {
       return key.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
     }
-const assessmentItems = computed(() => schedule.value.assessments || []);
+
+  const assessmentItems = computed(() => schedule.value.assessments || []);
     const competencyGroups = computed(() => {
       const groups = [
         { key: "event_core", label: "Core Competencies", color: "core" },
@@ -539,7 +544,7 @@ const assessmentItems = computed(() => schedule.value.assessments || []);
       { name: "full_name", label: "Name", field: "full_name", align: "left" },
       { name: "designation", label: "Position", field: "designation", align: "left" },
       { name: "status", label: "Status", field: "status", align: "left" },
-      { name: "office", label: "Office", field: "office_abbr", align: "left" },
+      { name: "office", label: "Office", field: "office", align: "left" },
       { name: "pending", label: "Pending", field: "pending", align: "center" },
       { name: "returned", label: "Returned", field: "returned", align: "center" },
       { name: "approved", label: "Approved", field: "approved", align: "center" },
@@ -904,6 +909,7 @@ const assessmentItems = computed(() => schedule.value.assessments || []);
     showResultModal,
     selectedAssessment,
     viewResult,
+    syncToArms 
     };
   },
 });

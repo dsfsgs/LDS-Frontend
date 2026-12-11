@@ -309,7 +309,7 @@ import { useQuasar } from "quasar";
 import { useUserStore } from "stores/userStore";
 import { useOfficeStore } from "stores/officeStore";
 import { useRolePermissionStore } from "stores/rolePermissionStore";
-import { OFFICE_UNITS } from "src/constants/offices";
+
 export default defineComponent({
   name: "UserPage",
 
@@ -355,7 +355,6 @@ export default defineComponent({
 
     // Walang sortable dahil hindi pa sinusuportahan ng backend ang sort
     const columns = [
-
       { name: "control_no", label: "Control no", field: "control_no", align: "left" },
       { name: "user", label: "Name", field: "name", align: "left" },
       { name: "office", label: "Office", field: "office_abbr", align: "left" },
@@ -411,10 +410,6 @@ export default defineComponent({
     const selectedEmployee = ref(null);
     const officeOptions = ref([]);
 
-
-
-
-
     const emptyForm = () => ({
       name4: "",
       username: "",
@@ -456,41 +451,24 @@ export default defineComponent({
       { name: "status", label: "Status", field: "Status", align: "right" },
     ];
 
-const loadEmployees = async () => {
-  if (!selectedOffice.value) return;
+    const loadEmployees = async () => {
+      if (!selectedOffice.value) return;
 
-  const { office, division } = resolveOfficeFilter(
-    selectedOffice.value.office_name
-  );
+      await officeStore.fetchEmployeesByOffice(selectedOffice.value.office_name, {
+        search: employeeSearch.value?.trim() || undefined,
+        page: employeePagination.value.page,
+        per_page: employeePagination.value.rowsPerPage,
+      });
 
-  await officeStore.fetchEmployeesByOffice(office, {
-    division, // undefined ay hindi isasama ng axios sa query string
-    search: employeeSearch.value?.trim() || undefined,
-    page: employeePagination.value.page,
-    per_page: employeePagination.value.rowsPerPage,
-  });
-
-  employeePagination.value = {
-    ...employeePagination.value,
-    page: officeStore.employeePagination.currentPage,
-    rowsPerPage: officeStore.employeePagination.perPage,
-    rowsNumber: officeStore.employeePagination.total,
-  };
-};
-
-    // Kung nasa OFFICE_UNITS ang office_name, gamitin ang main_office + division.
-    // Kung wala, fallback sa office_name mismo at walang division filter.
-    const resolveOfficeFilter = (officeName) => {
-      const key = (officeName || "").trim().toLowerCase();
-      const unit = OFFICE_UNITS.find(
-        (u) => u.office_name.trim().toLowerCase() === key
-      );
-
-      return unit
-        ? { office: unit.main_office, division: unit.division }
-        : { office: officeName, division: undefined };
+      employeePagination.value = {
+        ...employeePagination.value,
+        page: officeStore.employeePagination.currentPage,
+        rowsPerPage: officeStore.employeePagination.perPage,
+        rowsNumber: officeStore.employeePagination.total,
+      };
     };
-        // Tinatawag ng q-table kapag nag-change page o rows per page
+
+    // Tinatawag ng q-table kapag nag-change page o rows per page
     const onEmployeeRequest = (props) => {
       employeePagination.value.page = props.pagination.page;
       employeePagination.value.rowsPerPage = props.pagination.rowsPerPage;
@@ -530,12 +508,7 @@ const loadEmployees = async () => {
       // Kung may search na nabura, ang watch na ang magloload
       if (!hadSearch) loadEmployees();
     };
-    // Kapag nagpalit o nag-clear ng division, i-reload ang employees
-    const onDivisionSelected = () => {
-      selectedEmployee.value = null;
-      employeePagination.value.page = 1;
-      loadEmployees();
-    };
+
     // Clicking anywhere on a row selects that employee (toggle off if
     // the same row is clicked again).
     function selectEmployee(employee) {
@@ -586,7 +559,6 @@ const loadEmployees = async () => {
       officeStore.clearEmployees();
       officeStore.clearError();
       userStore.clearError();
-
     }
 
     async function createUserFromWizard() {
@@ -642,7 +614,7 @@ const loadEmployees = async () => {
       userStore.clearError();
 
       const payload = {
-        name: form.value.name4,
+        name: form.value.name,
         username: form.value.username,
         control_no: form.value.control_no,
         role: form.value.role,
@@ -753,8 +725,6 @@ const loadEmployees = async () => {
       userToDelete,
       confirmDeleteUser,
       deleteUser,
-   
-    
     };
   },
 });

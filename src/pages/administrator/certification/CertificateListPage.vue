@@ -5,7 +5,7 @@
     ====================================================== -->
         <section class="page-header">
             <div>
-                <h5>Certificate1</h5>
+                <h5>Certificate</h5>
                 <p>Employees who have already been issued a certificate.</p>
             </div>
         </section>

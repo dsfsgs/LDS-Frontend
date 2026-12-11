@@ -538,8 +538,8 @@
         <q-separator />
 
         <q-card-section>
-          <div class="field-label q-mb-sm">Reason</div>
-          <q-input v-model="editReasonText" outlined type="textarea" autogrow dense
+          <div class="field-label q-mb-sm">RELEVANCE OF THE TRAINING TO THE NATURE OF WORK</div>
+          <q-input v-model="editReasonText" outlined type="textarea" autogrow dense 
             placeholder="Reason for nominating..." :rules="[val => !!val?.trim() || 'Reason is required']" />
         </q-card-section>
 
@@ -669,10 +669,10 @@ export default defineComponent({
 
     const reasonColumns = [
       { name: "ControlNo", label: "Control No.", field: "ControlNo", align: "left" },
-      { name: "name", label: "Name", field: "name", align: "left" },
-      { name: "position", label: "Position", field: "position", align: "left" },
-      { name: "status", label: "Status", field: "status", align: "left" },
-      { name: "nominate_reason", label: "Reason", field: "nominate_reason", align: "left" },
+      { name: "name", label: "Name", field: "name4", align: "left" },
+      { name: "position", label: "Position", field: "Designation", align: "left" },
+      { name: "status", label: "Status", field: "Status", align: "left" },
+      { name: "nominate_reason", label: "RELEVANCE OF THE TRAINING TO THE NATURE OF WORK", field: "nominate_reason", align: "left" },
     ];
 
     function viewEmployeeRecord(emp) {
@@ -843,10 +843,10 @@ export default defineComponent({
 
     const confirmationColumns = [
       { name: "ControlNo", label: "Control No.", field: "ControlNo", align: "left" },
-      { name: "name", label: "Name", field: "name", align: "left" },
-      { name: "position", label: "Position", field: "position", align: "left" },
-      { name: "status", label: "Status", field: "status", align: "left" },
-      { name: "nominate_reason", label: "Reason", field: "nominate_reason", align: "left" },
+      { name: "name", label: "Name", field: "name4", align: "left" },
+      { name: "position", label: "Position", field: "Designation", align: "left" },
+      { name: "status", label: "Status", field: "Status", align: "left" },
+      { name: "nominate_reason", label: "RELEVANCE OF THE TRAINING TO THE NATURE OF WORK", field: "nominate_reason", align: "left" },
     ];
 
     const confirmationRows = computed(() =>

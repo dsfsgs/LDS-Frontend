@@ -67,7 +67,7 @@
       </div>
 
       <div class="qs-reason-block">
-        <div class="qs-info-label">Reason</div>
+        <div class="qs-info-label">RELEVANCE OF THE TRAINING TO THE NATURE OF WORK</div>
         <div class="qs-reason-box">
           <div class="qs-reason-text">{{ employee.nominate_reason || "—" }}</div>
         </div>
